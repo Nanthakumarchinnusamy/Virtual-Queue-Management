@@ -171,13 +171,17 @@
             </form>
         </div>
     </main>
-
-    <script>
+<script>
         document.getElementById('addShopForm').addEventListener('submit', function(event) {
-            event.preventDefault(); // Prevents the form from submitting and reloading the page
+            event.preventDefault();
+
+            // Get the image file and create a temporary URL for it
+            const imageFile = document.getElementById('shopImage').files[0];
+            const imageUrl = imageFile ? URL.createObjectURL(imageFile) : 'https://via.placeholder.com/150';
 
             const shopData = {
-                image: document.getElementById('shopImage').files[0] ? document.getElementById('shopImage').files[0].name : 'No image selected',
+                id: Date.now(), // Create a unique ID for the shop
+                image: imageUrl,
                 name: document.getElementById('shopName').value,
                 category: document.getElementById('shopCategory').value,
                 address: document.getElementById('shopAddress').value,
@@ -185,9 +189,19 @@
                 time: document.getElementById('shopTime').value
             };
 
-            console.log('Shop details to be submitted:', shopData);
-            alert('Your shop details have been submitted for review!');
-            // In a real application, you would send this data to a server here.
+            // Get existing shops from local storage or create an empty array
+            const existingShops = JSON.parse(localStorage.getItem('myShops')) || [];
+            
+            // Add the new shop data to the array
+            existingShops.push(shopData);
+            
+            // Save the updated array back to local storage
+            localStorage.setItem('myShops', JSON.stringify(existingShops));
+
+            alert('Your shop has been added successfully!');
+            
+            // Optional: Redirect the user to the "My Shops" page
+            window.location.href = 'my_shops.html';
         });
     </script>
 </body>

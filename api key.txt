@@ -1,3 +1,7 @@
     AIzaSyD5_4ZzcN521auNRN_sBYjk_E63z8sgpUY
 
     
+
+    git remote add origin https://github.com/Nanthakumarchinnusamy/Virtual-Queue-Management.git
+
+    the next page is shop edit page the page already create the shop user is edit the shop 
