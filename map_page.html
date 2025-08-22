@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map - NK All For One</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .app-header {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .website-name-container {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+        .website-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .app-main {
+            flex-grow: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .search-and-filter {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .search-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #searchInput {
+            padding: 10px;
+            border: none;
+            flex-grow: 1;
+            border-radius: 5px 0 0 5px;
+        }
+        #searchBtn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            background-color: #0056b3;
+            color: white;
+            cursor: pointer;
+        }
+        .filter-buttons-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background-color: #e2e6ea;
+            border: 1px solid #ccc;
+            color: #333;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            flex-grow: 1;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .filter-btn:hover {
+            background-color: #d1d5da;
+        }
+        #map-container {
+            flex-grow: 1;
+            height: 500px;
+            background-color: #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .options-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .options-container h2 {
+            margin-top: 0;
+            font-size: 20px;
+            color: #333;
+        }
+        .options-container ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .options-container li {
+            background-color: #f0f0f0;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .options-container li:hover {
+            background-color: #ddd;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <button class="back-btn" onclick="history.back()"><i class="fas fa-arrow-left"></i></button>
+        <div class="website-name-container">
+            <span class="website-name">NK All For One</span>
+        </div>
+        <div></div>
+    </header>
+
+    <main class="app-main">
+        <div class="search-and-filter">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search for a shop...">
+                <button id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="filter-buttons-container">
+                <button class="filter-btn" data-filter="categories">Categories</button>
+                <button class="filter-btn" data-filter="state">State</button>
+                <button class="filter-btn" data-filter="district">District</button>
+            </div>
+        </div>
+
+        <div class="options-container" id="optionsContainer" style="display:none;">
+            <h2 id="optionsTitle"></h2>
+            <ul id="optionsList">
+                </ul>
+        </div>
+        
+        <div id="map-container">
+            </div>
+    </main>
+
+    <script>
+        // Dummy data for Categories, States, and Districts
+        const data = {
+            categories: ['Salon', 'Medical', 'Restaurant', 'Electronics', 'Pharmacy', 'Grocery'],
+            states: ['Tamil Nadu', 'Karnataka', 'Kerala', 'Andhra Pradesh'],
+            districts: {
+                'Tamil Nadu': ['Salem', 'Chennai', 'Coimbatore', 'Madurai'],
+                'Karnataka': ['Bangalore', 'Mysore', 'Hubli'],
+                'Kerala': ['Kochi', 'Thiruvananthapuram'],
+                'Andhra Pradesh': ['Visakhapatnam', 'Guntur', 'Tirupati']
+            }
+        };
+
+        // The Google Maps API will call this function when the script is loaded
+        function initMap() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude,
+                        };
+                        const map = new google.maps.Map(document.getElementById("map-container"), {
+                            center: userLocation,
+                            zoom: 15,
+                        });
+                        new google.maps.Marker({
+                            position: userLocation,
+                            map: map,
+                            title: "You are here"
+                        });
+                    },
+                    () => {
+                        const defaultLocation = { lat: 11.6643, lng: 78.1481 };
+                        const map = new google.maps.Map(document.getElementById("map-container"), {
+                            center: defaultLocation,
+                            zoom: 13,
+                        });
+                    }
+                );
+            } else {
+                alert("Geolocation is not supported by your browser.");
+                const defaultLocation = { lat: 11.6643, lng: 78.1481 };
+                const map = new google.maps.Map(document.getElementById("map-container"), {
+                    center: defaultLocation,
+                    zoom: 13,
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const optionsContainer = document.getElementById('optionsContainer');
+            const optionsTitle = document.getElementById('optionsTitle');
+            const optionsList = document.getElementById('optionsList');
+            
+            // State variable to keep track of the current state selection
+            let selectedState = null;
+
+            // Main function to show the list
+            function showOptions(filterType, parentValue = null) {
+                optionsContainer.style.display = 'block';
+                let listItems = [];
+
+                if (filterType === 'categories') {
+                    optionsTitle.textContent = 'Categories';
+                    listItems = data.categories;
+                } else if (filterType === 'state') {
+                    optionsTitle.textContent = 'States';
+                    listItems = data.states;
+                } else if (filterType === 'district' && selectedState) {
+                    optionsTitle.textContent = `${selectedState} Districts`;
+                    listItems = data.districts[selectedState] || [];
+                }
+                
+                optionsList.innerHTML = '';
+                listItems.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    li.addEventListener('click', () => {
+                        if (filterType === 'state') {
+                            selectedState = item; // Save the selected state
+                            showOptions('district', selectedState); // Show districts for the selected state
+                        } else {
+                            alert(`You selected: ${item}`);
+                            optionsContainer.style.display = 'none';
+                        }
+                    });
+                    optionsList.appendChild(li);
+                });
+            }
+
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const filterType = button.dataset.filter;
+                    // Reset selected state when a new filter type is clicked
+                    if (filterType !== 'district') {
+                        selectedState = null;
+                    }
+                    showOptions(filterType);
+                });
+            });
+
+            document.getElementById('searchBtn').addEventListener('click', function() {
+                const searchTerm = document.getElementById('searchInput').value;
+                alert('Searching for: ' + searchTerm);
+                optionsContainer.style.display = 'none';
+            });
+        });
+    </script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD5_4ZzcN521auNRN_sBYjk_E63z8sgpUY&callback=initMap" async defer></script>
+</body>
+</html>

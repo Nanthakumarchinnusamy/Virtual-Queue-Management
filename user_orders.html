@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .app-header {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .website-name-container {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+        .website-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .main-container {
+            flex-grow: 1;
+            padding: 20px;
+        }
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .order-item {
+            display: flex;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .order-item:hover {
+            transform: translateY(-3px);
+        }
+        .order-item img {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            margin-right: 15px;
+        }
+        .order-info {
+            flex-grow: 1;
+        }
+        .order-info h3 {
+            margin: 0 0 5px;
+            font-size: 18px;
+        }
+        .order-info p {
+            margin: 0;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        /* Modal (Popup) Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .close-btn {
+            color: #aaa;
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .full-details h2 {
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .full-details p {
+            margin: 5px 0;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        .action-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: opacity 0.2s;
+        }
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+        .cancel-btn {
+            background-color: #dc3545;
+        }
+        .reschedule-btn {
+            background-color: #ffc107;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <button class="back-btn" onclick="history.back()"><i class="fas fa-arrow-left"></i></button>
+        <div class="website-name-container">
+            <span class="website-name">NK All For One</span>
+        </div>
+        <div></div>
+    </header>
+
+    <main class="main-container">
+        <h1>My Bookings</h1>
+        <div class="order-list" id="orderList">
+            </div>
+    </main>
+
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="fullDetails" class="full-details">
+                </div>
+            <div class="action-buttons">
+                <button class="action-btn cancel-btn" onclick="cancelBooking()">Cancel Booking</button>
+                <button class="action-btn reschedule-btn" onclick="rescheduleBooking()">Reschedule Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dummy data for a user's bookings
+        const userBookings = [
+            { id: 101, shop: 'Nanthakumar\'s Salon', category: 'Hair Salon', location: '123 Main St, Salem', time: '1:00 PM to 2:00 PM', date: '20-05-2025', image: 'https://via.placeholder.com/150/007bff/ffffff?text=Salon' },
+            { id: 102, shop: 'Beta Cafe', category: 'Restaurant', location: '789 Garden Rd, Salem', time: '7:30 PM to 8:30 PM', date: '21-05-2025', image: 'https://via.placeholder.com/150/dc3545/ffffff?text=Cafe' },
+            { id: 103, shop: 'Gamma Gym', category: 'Fitness', location: 'Gym Road, Salem', time: '6:00 AM to 7:00 AM', date: '22-05-2025', image: 'https://via.placeholder.com/150/ffc107/ffffff?text=Gym' },
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const orderList = document.getElementById('orderList');
+            userBookings.forEach(booking => {
+                const orderItem = document.createElement('div');
+                orderItem.className = 'order-item';
+                orderItem.innerHTML = `
+                    <img src="${booking.image}" alt="${booking.shop}">
+                    <div class="order-info">
+                        <h3>${booking.shop}</h3>
+                        <p>Category: ${booking.category}</p>
+                        <p>Time: ${booking.time} on ${booking.date}</p>
+                    </div>
+                `;
+                orderItem.addEventListener('click', () => {
+                    showModal(booking);
+                });
+                orderList.appendChild(orderItem);
+            });
+        });
+
+        const modal = document.getElementById('bookingModal');
+        const fullDetails = document.getElementById('fullDetails');
+
+        function showModal(booking) {
+            // Populate the modal with full details
+            fullDetails.innerHTML = `
+                <img src="${booking.image}" alt="${booking.shop}">
+                <h2>${booking.shop}</h2>
+                <p><strong>Category:</strong> ${booking.category}</p>
+                <p><strong>Location:</strong> ${booking.location}</p>
+                <p><strong>Time:</strong> ${booking.time}</p>
+                <p><strong>Date:</strong> ${booking.date}</p>
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+        
+        function cancelBooking() {
+            alert('Cancel booking request sent.');
+            closeModal();
+        }
+
+        function rescheduleBooking() {
+            alert('Reschedule booking request initiated.');
+            closeModal();
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

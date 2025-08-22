@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .app-header {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .website-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .shop-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .shop-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .shop-info {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .shop-info h2 {
+            margin-top: 0;
+            font-size: 28px;
+            color: #333;
+        }
+        .shop-info p {
+            margin: 5px 0;
+            font-size: 16px;
+            color: #555;
+        }
+        .booking-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .booking-btn:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <button class="back-btn" onclick="history.back()"><i class="fas fa-arrow-left"></i></button>
+        <div class="website-name-container">
+            <span class="website-name">NK All For One</span>
+        </div>
+        <div></div> </header>
+
+    <main class="shop-container">
+        <img id="shop-image" src="" alt="Shop Image" class="shop-image">
+        <div class="shop-info">
+            <h2 id="shop-name"></h2>
+            <p><strong>Category:</strong> <span id="shop-category"></span></p>
+            <p><strong>Location:</strong> <span id="shop-location"></span></p>
+            <p><strong>Address:</strong> <span id="shop-address"></span></p>
+        </div>
+        <button class="booking-btn" onclick="bookAppointment()">Book Appointment</button>
+    </main>
+
+    <script>
+        // Dummy data for shops (this would come from a database in a real app)
+        const allShops = [
+            { id: 1, name: 'Nanthakumar\'s Salon', category: 'Hair Salon', location: 'Near Central Bus Stand', address: '123 Main St, Salem', image: 'https://via.placeholder.com/600x400/007bff/ffffff?text=Nanthakumar%27s+Salon' },
+            { id: 2, name: 'Alpha Clinic', category: 'Medical', location: 'Town Hospital', address: '456 Tech Blvd, Salem', image: 'https://via.placeholder.com/600x400/28a745/ffffff?text=Alpha+Clinic' },
+            { id: 3, name: 'Beta Cafe', category: 'Restaurant', location: 'Gandhi Nagar', address: '789 Garden Rd, Salem', image: 'https://via.placeholder.com/600x400/dc3545/ffffff?text=Beta+Cafe' },
+            // Add more shops here...
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get the shop ID from the URL query parameter
+            const params = new URLSearchParams(window.location.search);
+            const shopId = parseInt(params.get('id'));
+
+            // Find the shop data based on the ID
+            const shop = allShops.find(s => s.id === shopId);
+
+            if (shop) {
+                // Populate the page with the shop's data
+                document.getElementById('shop-image').src = shop.image;
+                document.getElementById('shop-name').textContent = shop.name;
+                document.getElementById('shop-category').textContent = shop.category;
+                document.getElementById('shop-location').textContent = shop.location;
+                document.getElementById('shop-address').textContent = shop.address;
+            } else {
+                // Handle case where shop is not found
+                document.getElementById('shop-name').textContent = 'Shop not found';
+                // Hide other elements or show an error message
+            }
+        });
+        
+        function bookAppointment() {
+            alert('Booking button clicked!');
+            // TODO: Navigate to the booking page with the shop ID
+        }
+    </script>
+</body>
+</html>
